@@ -15,7 +15,7 @@ const heroFeatures = [
 function MascotIllustration() {
   return (
     <motion.div variants={scaleIn} className="relative mx-auto flex items-center justify-center">
-      <Image src="/Nala.webp" alt="Nala" width={420} height={420} priority sizes="(min-width: 640px) 420px, 280px" className="h-auto w-full max-w-[280px] object-contain sm:max-w-[420px]" />
+      <Image src="/A%20LA%20ORDEN.png" alt="Nala ¡A la orden!" width={480} height={480} priority sizes="(min-width: 640px) 480px, 320px" className="h-auto w-full max-w-[320px] object-contain sm:max-w-[480px]" />
     </motion.div>
   );
 }
