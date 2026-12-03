@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function dismissNotice(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: 'Cerrar sin guardar' }).click();
+  await page.getByRole('button', { name: 'Rechazar' }).click();
 }
 test('el banner de stickers de Nala está oculto temporalmente', async ({ page }) => {
   await page.goto('/');
@@ -130,13 +130,21 @@ test('la galería pagina y responde al deslizamiento sin zoom en móvil', async 
   await expect(dialog).toContainText('02 / 18');
   await page.getByRole('button', { name: 'Volver', exact: true }).click(); await expect(dialog).toHaveCount(0);
 });
-test('preferencia de privacidad opcional y restablecible', async ({ page }) => {
-  await page.goto('/cookies'); await dismissNotice(page);
-  expect(await page.evaluate(() => localStorage.getItem('tajiri_cookie_consent'))).toBeNull();
-  await page.reload(); await page.getByRole('button', { name: 'Recordar mi elección' }).click();
-  await page.reload(); await expect(page.getByRole('complementary', { name: 'Preferencias de privacidad' })).toHaveCount(0);
+test('Meta Pixel requiere consentimiento y la preferencia se puede restablecer', async ({ page }) => {
+  await page.goto('/cookies');
+  await expect(page.locator('script[src*="connect.facebook.net"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rechazar' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('tajiri_tracking_consent'))).toBe('rejected');
+  await page.reload();
+  await expect(page.getByRole('complementary', { name: 'Preferencias de privacidad' })).toHaveCount(0);
+  await expect(page.locator('script[src*="connect.facebook.net"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Restablecer mi preferencia' }).click();
   await expect(page.getByRole('complementary', { name: 'Preferencias de privacidad' })).toBeVisible();
+  await page.route('https://connect.facebook.net/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  const pixelRequest = page.waitForRequest('https://connect.facebook.net/en_US/fbevents.js');
+  await page.getByRole('button', { name: 'Aceptar Meta Pixel' }).click();
+  await pixelRequest;
+  expect(await page.evaluate(() => localStorage.getItem('tajiri_tracking_consent'))).toBe('accepted');
 });
 test('API social no expone configuración ni mensajes internos', async ({ request }) => {
   const result = await request.get('/api/social-feed');

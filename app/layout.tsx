@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import VoiceReader from '@/components/VoiceReader';
 import Footer from '@/components/Footer';
 import CookieConsent from '@/components/CookieConsent';
+import MetaPixel from '@/components/MetaPixel';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="contenido" tabIndex={-1}>{children}</div>
         <Footer />
         <CookieConsent />
+        <MetaPixel />
         </MotionProvider>
       </body>
     </html>

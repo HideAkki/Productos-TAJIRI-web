@@ -39,6 +39,13 @@ export default function PrivacidadContent() {
               </div>
 
               <div className="space-y-4">
+                <h2 className="text-2xl font-semibold">Medición publicitaria</h2>
+                <p className="leading-8 text-[#4a2b22]/85">
+                  Si aceptas Meta Pixel en el aviso de privacidad, compartimos con Meta Platforms, Inc. información sobre las páginas visitadas y datos técnicos del navegador y dispositivo para medir visitas y campañas publicitarias. Puedes rechazar o cambiar esta autorización en cualquier momento desde la sección de cookies. Consulta también la <a href="/cookies" className="underline">política de cookies</a> y las políticas de Meta.
+                </p>
+              </div>
+
+              <div className="space-y-4">
                 <h2 className="text-2xl font-semibold">Derechos de los usuarios</h2>
                 <p className="leading-8 text-[#4a2b22]/85">
                   Tienes derecho a acceder, rectificar, eliminar o solicitar limitación del uso de tus datos. Si deseas ejercer alguno de estos derechos, contáctanos a través de <strong>isusedia@gmail.com</strong>.
