@@ -1,0 +1,21 @@
+/* Fase 04 — transición editorial, sin retrasar ni interceptar enlaces. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: tajiri-header; }
+  ::view-transition { background: #f8f1e5; }
+  ::view-transition-group(root), ::view-transition-group(tajiri-header) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(.22,.72,.24,1);
+  }
+  ::view-transition-old(root) { animation: tj-page-out 190ms ease-out both; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: tj-page-in 320ms cubic-bezier(.22,.72,.24,1) both; mix-blend-mode: normal; }
+  ::view-transition-old(tajiri-header) { animation: tj-header-out 160ms ease-out both; mix-blend-mode: normal; }
+  ::view-transition-new(tajiri-header) { animation: tj-header-in 220ms ease-out both; mix-blend-mode: normal; }
+  @keyframes tj-page-out { to { opacity: 0; transform: translateY(-4px); } }
+  @keyframes tj-page-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+  @keyframes tj-header-out { to { opacity: 0; } }
+  @keyframes tj-header-in { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

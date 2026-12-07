@@ -1,0 +1,152 @@
+[
+  {
+    "id": "demo-01",
+    "url": "/campanas/leactiva/assets/linea.webp",
+    "thumbnail": "/images/gallery/01.webp",
+    "title": "LEACTIVA",
+    "description": "Composición publicitaria de la colección de bebidas botánicas artesanales.",
+    "width": 1120,
+    "height": 1400,
+    "illustrative": true
+  },
+  {
+    "id": "demo-02",
+    "url": "/images/history/2009.webp",
+    "thumbnail": "/images/gallery/02.webp",
+    "title": "Nuestros orígenes — 2009",
+    "description": "Fotografía del archivo histórico compartida para el capítulo de 2009.",
+    "width": 720,
+    "height": 404,
+    "illustrative": false
+  },
+  {
+    "id": "demo-03",
+    "url": "/campanas/yogurt-griego/assets/desayuno.webp",
+    "thumbnail": "/images/gallery/03.webp",
+    "title": "Yogurt griego",
+    "description": "Sugerencia visual de consumo del yogurt griego artesanal.",
+    "width": 800,
+    "height": 1000,
+    "illustrative": true
+  },
+  {
+    "id": "demo-04",
+    "url": "/images/history/2014.webp",
+    "thumbnail": "/images/gallery/04.webp",
+    "title": "Turari — 2014",
+    "description": "Primeras presentaciones comerciales de Turari, del archivo histórico de Tajiri.",
+    "width": 1600,
+    "height": 1067,
+    "illustrative": false
+  },
+  {
+    "id": "demo-05",
+    "url": "/campanas/masa-arepas/assets/arepas-doradas.webp",
+    "thumbnail": "/images/gallery/05.webp",
+    "title": "Arepas con linaza",
+    "description": "Composición de arepas preparadas con masa de maíz y linaza.",
+    "width": 1440,
+    "height": 960,
+    "illustrative": true
+  },
+  {
+    "id": "demo-06",
+    "url": "/campanas/chakula-cacao/assets/editorial.webp",
+    "thumbnail": "/images/gallery/06.webp",
+    "title": "Chakula Premium Cacao",
+    "description": "Imagen de campaña de la malteada Chakula Premium Cacao.",
+    "width": 510,
+    "height": 673,
+    "illustrative": true
+  },
+  {
+    "id": "demo-07",
+    "url": "/images/history/2024.webp",
+    "thumbnail": "/images/gallery/07.webp",
+    "title": "Una nueva etapa — 2024",
+    "description": "Presentaciones históricas de Su-Kukayo, yogurt griego y suero costeño.",
+    "width": 889,
+    "height": 886,
+    "illustrative": false
+  },
+  {
+    "id": "demo-08",
+    "url": "/campanas/sara-dulce/assets/ingredientes.webp",
+    "thumbnail": "/images/gallery/08.webp",
+    "title": "SARA Dulce",
+    "description": "Composición ilustrativa de maíz tostado, azúcar y limón.",
+    "width": 1080,
+    "height": 1350,
+    "illustrative": true
+  },
+  {
+    "id": "demo-09",
+    "url": "/campanas/imara-asili/assets/mesa.webp",
+    "thumbnail": "/images/gallery/09.webp",
+    "title": "Suero costeño",
+    "description": "Sugerencia de presentación del suero costeño artesanal.",
+    "width": 1122,
+    "height": 537,
+    "illustrative": true
+  },
+  {
+    "id": "demo-10",
+    "url": "/campanas/chakula-cafe/assets/taza-cotidiana.webp",
+    "thumbnail": "/images/gallery/10.webp",
+    "title": "Chakula Premium Café",
+    "description": "Imagen de campaña de la malteada de café.",
+    "width": 1000,
+    "height": 1250,
+    "illustrative": true
+  },
+  {
+    "id": "demo-11",
+    "url": "/campanas/su-kukayo/assets/mesa-artesanal.webp",
+    "thumbnail": "/images/gallery/11.webp",
+    "title": "Su-Kukayo de arroz",
+    "description": "Composición publicitaria del arroz tostado artesanal.",
+    "width": 1440,
+    "height": 960,
+    "illustrative": true
+  },
+  {
+    "id": "demo-12",
+    "url": "/campanas/yogurt-griego-bebible/assets/mesa.webp",
+    "thumbnail": "/images/gallery/12.webp",
+    "title": "Yogurt griego bebible",
+    "description": "Imagen de campaña de la presentación bebible.",
+    "width": 761,
+    "height": 517,
+    "illustrative": true
+  },
+  {
+    "id": "demo-13",
+    "url": "/campanas/leactiva/assets/cotidiana.webp",
+    "thumbnail": "/images/gallery/13.webp",
+    "title": "Una pausa refrescante",
+    "description": "Composición de las bebidas LEACTIVA servidas en una mesa.",
+    "width": 1120,
+    "height": 1400,
+    "illustrative": true
+  },
+  {
+    "id": "demo-14",
+    "url": "/images/history/fundador.webp",
+    "thumbnail": "/images/gallery/14.webp",
+    "title": "Archivo del fundador",
+    "description": "Retrato histórico proporcionado para Nuestra Historia.",
+    "width": 640,
+    "height": 640,
+    "illustrative": false
+  },
+  {
+    "id": "demo-15",
+    "url": "/campanas/masa-arepas/assets/arepas-formadas.webp",
+    "thumbnail": "/images/gallery/15.webp",
+    "title": "Listas para preparar",
+    "description": "Sugerencia visual de preparación de arepas con linaza.",
+    "width": 1440,
+    "height": 960,
+    "illustrative": true
+  }
+]
