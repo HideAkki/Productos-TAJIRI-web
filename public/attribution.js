@@ -12,14 +12,14 @@
   function clean(value){return typeof value==='string'&&value.length<=100&&/^[\p{L}\p{N}_. -]+$/u.test(value)&&value.trim()?value.trim():null;}
   function sanitize(input){var out={};keys.forEach(function(k){var v=clean(input[k]);if(v)out[k]=v;});return out;}
   function current(){var q=new URLSearchParams(location.search);var raw={};keys.forEach(function(k){var all=q.getAll(k);if(all.length===1)raw[k]=all[0];});return sanitize(raw);}
-  function clear(p){delete memory[p];try{sessionStorage.removeItem(prefix+p);}catch(_){} }
-  function read(p){var r=memory[p];try{var text=sessionStorage.getItem(prefix+p);if(text)r=JSON.parse(text);}catch(_){}return r;}
+  function clear(p){delete memory[p];try{sessionStorage.removeItem(prefix+p);}catch{} }
+  function read(p){var r=memory[p];try{var text=sessionStorage.getItem(prefix+p);if(text)r=JSON.parse(text);}catch{}return r;}
   function get(p){
     if(!allowed(p)){clear(p);return {};}
     if(!eligible(location.pathname))return {};
     var now=Date.now(), tags=current(), record=read(p);
     // A tagged arrival replaces the old campaign; never combine separate arrivals.
-    if(Object.keys(tags).length){record={at:now,tags:tags};memory[p]=record;try{sessionStorage.setItem(prefix+p,JSON.stringify(record));}catch(_){} }
+    if(Object.keys(tags).length){record={at:now,tags:tags};memory[p]=record;try{sessionStorage.setItem(prefix+p,JSON.stringify(record));}catch{} }
     if(!record||!Number.isFinite(record.at)||record.at>now||now-record.at>=ttl||!record.tags||typeof record.tags!=='object'){clear(p);return {};}
     return sanitize(record.tags);
   }
@@ -28,7 +28,7 @@
   function event(e){
     if(!eligible(location.pathname)||!e.target||!e.target.closest)return null;
     var a=e.target.closest('a[href]');if(!a)return null;
-    var u;try{u=new URL(a.href,location.origin);}catch(_){return null;}
+    var u;try{u=new URL(a.href,location.origin);}catch{return null;}
     var path=normalize(location.pathname), dest=normalize(u.pathname);
     if(path==='/campanas/chakula'&&a.id==='cta'&&u.origin===location.origin&&dest==='/')return {kind:'cta'};
     if(u.protocol==='https:'&&u.hostname==='wa.me'&&u.pathname==='/573133761781')return {kind:'whatsapp'};

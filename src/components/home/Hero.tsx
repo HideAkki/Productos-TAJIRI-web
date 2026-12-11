@@ -22,6 +22,7 @@ export default function Hero() {
         </div>
         <div className="campaign-bottom"><span>DESCUBRE TAJIRI</span><a href="#chakula" aria-label="Desplazarse a Chakula">SIGUE EXPLORANDO <span aria-hidden="true">↓</span></a><span>ARTESANÍA / INNOVACIÓN</span></div>
       </section>
+      <div data-tj-consent-slot="" />
       <div className="campaign-marquee" aria-label="Café, cacao, lácteos, tradición e innovación"><div className="marquee-track" aria-hidden="true">{[0,1].map((n)=><div className="marquee-set" key={n}><span>CAFÉ</span><i>✳</i><span>CACAO</span><i>✳</i><span>LÁCTEOS</span><i>✳</i><span>TRADICIÓN</span><i>✳</i><span>INNOVACIÓN</span><i>✳</i></div>)}</div></div>
     </>
   );

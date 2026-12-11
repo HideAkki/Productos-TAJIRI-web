@@ -3,6 +3,7 @@ import Script from "next/script";
 import Tracker from "@/components/analytics/Tracker";
 import type { Metadata } from "next";
 import "./globals.css";
+import "../../public/consent.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.productostajiri.com"),
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es-CO"><head><Script src="/attribution.js" strategy="beforeInteractive"/><link rel="stylesheet" href="/consent.css"/></head><body>{children}<Suspense fallback={null}><Tracker/></Suspense></body></html>;
+  return <html lang="es-CO"><head><Script src="/attribution.js" strategy="beforeInteractive"/></head><body>{children}<Suspense fallback={null}><Tracker/></Suspense></body></html>;
 }

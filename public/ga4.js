@@ -14,7 +14,7 @@
   function clearCookies(){document.cookie.split(';').map(function(v){return v.trim().split('=')[0];}).filter(function(n){return n==='_ga'||/^_ga_[A-Za-z0-9]+$/.test(n);}).forEach(function(n){var suffix='=; Path=/; Max-Age=0; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');document.cookie=n+suffix;if(location.hostname==='www.productostajiri.com'||location.hostname==='productostajiri.com')document.cookie=n+suffix+'; Domain=productostajiri.com';});}
   function safeLocation(path){var url=new URL(path,location.origin);var tags=window.tajiriAttribution?.current()||{};Object.keys(tags).forEach(function(key){url.searchParams.set(key,tags[key]);});return url.href;}
   function attributed(data){return Object.assign({send_to:id},window.tajiriAttribution?.params('analytics')||{},data);}
-  function safeReferrer(){try{var u=new URL(document.referrer);if(u.origin===location.origin){var p=normalize(u.pathname);return eligible(p)?u.origin+p:'';}return /^https?:$/.test(u.protocol)?u.origin+'/':'';}catch(_){return '';}}
+  function safeReferrer(){try{var u=new URL(document.referrer);if(u.origin===location.origin){var p=normalize(u.pathname);return eligible(p)?u.origin+p:'';}return /^https?:$/.test(u.protocol)?u.origin+'/':'';}catch{return '';}}
   function gtag(){window.dataLayer.push(arguments);}
   function init(){if(initialized)return;window[disable]=false;gtag('consent','update',consent);granted=true;gtag('js',new Date());gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:safeLocation(normalize(location.pathname)),page_referrer:safeReferrer()});initialized=true;}
   function track(path){

@@ -56,4 +56,5 @@ export function makeHandler(env:(name:string)=>string|undefined, request:typeof 
 }
 // Supabase hosted Edge runtime accepts a default export fetch handler.
 declare const Deno:{env:{get(name:string):string|undefined}};
-export default {fetch:(req:Request)=>makeHandler(name=>Deno.env.get(name))(req)};
+const worker = {fetch:(req:Request)=>makeHandler(name=>Deno.env.get(name))(req)};
+export default worker;

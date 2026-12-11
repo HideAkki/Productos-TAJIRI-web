@@ -13,10 +13,10 @@
     if (!paths.has(path) && !(path.startsWith('/campanas/') && campaigns.has(path.slice(10)))) return;
     // Count entries per tab, after 30 minutes without a recorded page view.
     var now = Date.now(), last = memoryTime;
-    try { last = Number(sessionStorage.getItem('tajiri:last-page') || 0); } catch (_) {}
+    try { last = Number(sessionStorage.getItem('tajiri:last-page') || 0); } catch {}
     var entry = !last || now - last >= 30 * 60 * 1000;
     memoryTime = now;
-    try { sessionStorage.setItem('tajiri:last-page', String(now)); } catch (_) {}
+    try { sessionStorage.setItem('tajiri:last-page', String(now)); } catch {}
     fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:path,entry:entry}),keepalive:true,credentials:'same-origin'}).catch(function(){});
   };
   window.addEventListener('tajiri:consent',function(){window.tajiriTrack(location.pathname);});

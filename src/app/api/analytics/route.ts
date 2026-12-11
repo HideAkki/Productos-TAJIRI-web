@@ -31,7 +31,17 @@ export async function POST(request: Request) {
   if (process.env.TAJIRI_ANALYTICS_ENABLED === 'false') return reply(204);
   const origin = request.headers.get('origin');
   const fetchSite = request.headers.get('sec-fetch-site');
-  const allowed = new Set([new URL(request.url).origin, 'https://www.productostajiri.com', 'https://productostajiri.com']);
+  const requestUrl = new URL(request.url);
+  const allowed = new Set([requestUrl.origin, 'https://www.productostajiri.com', 'https://productostajiri.com']);
+  const isLoopback = (hostname: string) => hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1';
+  try {
+    if (origin) {
+      const originUrl = new URL(origin);
+      if (isLoopback(requestUrl.hostname) && isLoopback(originUrl.hostname) && ['http:', 'https:'].includes(originUrl.protocol)) {
+        allowed.add(originUrl.origin);
+      }
+    }
+  } catch {}
   if (process.env.TAJIRI_SITE_ORIGIN) {
     try {allowed.add(new URL(process.env.TAJIRI_SITE_ORIGIN).origin);} catch {return reply(503);}
   }

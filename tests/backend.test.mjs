@@ -46,6 +46,20 @@ test('analytics: sends only aggregate event via server key',async()=>{
   };
   const response=await POST(req(valid)); assert.equal(response.status,204);assert.equal(response.headers.get('cache-control'),'no-store');
 });
+test('analytics: accepts loopback aliases on a local HTTP request',async()=>{
+  globalThis.fetch=async()=>new Response(null,{status:204});
+  const localRequest = new Request('http://127.0.0.1:3000/api/analytics',{
+    method:'POST',
+    headers:{
+      origin:'http://localhost:3000',
+      'sec-fetch-site':'same-origin',
+      'content-type':'application/json',
+      cookie:'tajiri_consent_v4=analytics',
+    },
+    body:JSON.stringify(valid),
+  });
+  assert.equal((await POST(localRequest)).status,204);
+});
 test('analytics: combined Chakula campaign accepted',async()=>{
   globalThis.fetch=async(url,init)=>{assert.deepEqual(JSON.parse(init.body),{p_path:'/campanas/chakula',p_entry:true});return new Response(null,{status:204});};
   assert.equal((await POST(req({path:'/campanas/chakula',entry:true}))).status,204);
@@ -60,9 +74,39 @@ test('instagram: missing token, valid video, and unsafe links',async()=>{
   globalThis.fetch=async(url,init)=>{assert.equal(url.hostname,'graph.instagram.com');assert.equal(init.headers.Authorization,'Bearer test-only');assert.equal(url.searchParams.has('access_token'),false);return json({data:[{id:'1',media_type:'VIDEO',thumbnail_url:'https://cdn.test/a.jpg',permalink:'https://www.instagram.com/p/abc/',caption:'Hola'},{id:'2',permalink:'https://bad.test/'},null]});};
   const result=await getInstagramPosts();assert.equal(result.status,'ready');assert.equal(result.posts.length,1);assert.equal(result.posts[0].image,'https://cdn.test/a.jpg');
 });
-test('gallery: read-only pagination and thumbnail transformation',async()=>{
-  let calls=0;globalThis.fetch=async(url,init)=>{assert.equal(init.method,undefined);assert.equal(url.pathname,'/rest/v1/gallery');calls++;return json(calls===1?[{id:1,title:'Foto',description:null,date:null,image_url:'https://res.cloudinary.com/demo/image/upload/v1/a.jpg'},{id:2,image_url:'javascript:alert(1)'}]:[]);};
-  const result=await getGalleryImages();assert.equal(calls,2);assert.equal(result.images.length,1);assert.equal(result.images[0].thumbnail,'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_640/v1/a.jpg');assert.equal(thumbnailFor('https://example.test/a.jpg'),'https://example.test/a.jpg');
+test('gallery: bounded keyset pages, same-date tie break and undated tail', async () => {
+  const date = '2026-12-01';
+  const url = 'https://res.cloudinary.com/demo/image/upload/v1/a.jpg';
+  const rows = Array.from({length: 25}, (_, i) => ({
+    id: 25 - i, title: 'Foto', description: null, date: i < 13 ? date : null, image_url: url,
+  }));
+  const queries = [];
+  globalThis.fetch = async (endpoint, init) => {
+    assert.equal(init.method, undefined);
+    assert.equal(endpoint.pathname, '/rest/v1/gallery');
+    const query = endpoint.searchParams;
+    queries.push(query);
+    assert.equal(query.get('limit'), '13');
+    assert.equal(query.get('order'), 'date.desc.nullslast,id.desc');
+    assert.equal(query.get('image_url'), 'ilike.https://*');
+    return json(rows.slice((queries.length - 1) * 12, (queries.length - 1) * 12 + 13));
+  };
+  const first = await getGalleryImages();
+  assert.equal(queries.length, 1);
+  assert.equal(first.images.length, 12);
+  assert.deepEqual(first.next, {id:'14', date});
+  assert.equal(first.images[0].thumbnail, 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_640/v1/a.jpg');
+  const second = await getGalleryImages(first.next);
+  assert.equal(queries[1].get('or'), '(date.lt.2026-12-01,and(date.eq.2026-12-01,id.lt."14"),date.is.null)');
+  assert.deepEqual(second.next, {id:'2', date:null});
+  const last = await getGalleryImages(second.next);
+  assert.equal(queries[2].get('date'), 'is.null');
+  assert.equal(queries[2].get('id'), 'lt.2');
+  assert.equal(last.images.length, 1);
+  assert.equal(last.next, null);
+  assert.equal(thumbnailFor('https://example.test/a.jpg'),'https://example.test/a.jpg');
+  globalThis.fetch = async () => json([{id:1,image_url:'javascript:invalid'}]);
+  assert.deepEqual(await getGalleryImages(), {images:[],next:null});
 });
 test('dashboard: non-admin denied and expired token rejected',async()=>{
   const api=makeAnalyticsAPI('https://example.supabase.co','sb_publishable_test');
@@ -112,7 +156,7 @@ test('security: private dashboard excludes all tracking loaders and has partial 
   const dashboard=readFileSync(new URL('../src/components/analytics/Dashboard.tsx',import.meta.url),'utf8');
   const config=readFileSync(new URL('../next.config.ts',import.meta.url),'utf8');
   assert.match(tracker,/return null;\s*return <><Script/);
-  assert.match(dashboard,/w\.tajiriClarityLoaded\|\|w\.tajiriGALoaded\|\|w\.tajiriMetaLoaded/);
+  assert.match(dashboard,/w\.tajiriClarityLoaded\s*\|\|\s*w\.tajiriGALoaded\s*\|\|\s*w\.tajiriMetaLoaded/);
   assert.match(config,/Content-Security-Policy/);assert.match(config,/object-src 'none'/);assert.match(config,/frame-ancestors 'self'/);
 });
 test('analytics: per-process ceiling rejects excess traffic',async()=>{
@@ -220,7 +264,7 @@ test('Clarity: shared script on ten campaigns, public tracker and private UI gua
   const dirs=readdirSync(new URL('../public/campanas/',import.meta.url));assert.equal(dirs.length,10);
   for(const d of dirs){const html=readFileSync(new URL(`../public/campanas/${d}/index.html`,import.meta.url),'utf8');assert.equal((html.match(/src="\/clarity\.js"/g)||[]).length,1);}
   const tracker=readFileSync(new URL('../src/components/analytics/Tracker.tsx',import.meta.url),'utf8');assert.match(tracker,/tajiriClarityTrack\?\.\(path\)/);assert.match(tracker,/src="\/clarity\.js"/);
-  const admin=readFileSync(new URL('../src/components/analytics/Dashboard.tsx',import.meta.url),'utf8');assert.match(admin,/tajiriClarityLoaded/);assert.match(admin,/data-clarity-mask="true"/);assert.match(admin,/safe\?<PrivateDashboard/);
+  const admin=readFileSync(new URL('../src/components/analytics/Dashboard.tsx',import.meta.url),'utf8');assert.match(admin,/tajiriClarityLoaded/);assert.match(admin,/data-clarity-mask="true"/);assert.match(admin,/safe\s*\?\s*\(?\s*<PrivateDashboard/);
 });
 
 function attachAttribution(window,document,location){

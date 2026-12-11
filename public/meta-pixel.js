@@ -32,7 +32,7 @@
       if (loading) return;
       // The provided standard Meta bootstrap, with initialization deferred until load.
       if (!window.fbq) {
-        var n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments);};
+        var n=window.fbq=function(){if(n.callMethod)n.callMethod.apply(n,arguments);else n.queue.push(arguments);};
         if (!window._fbq) window._fbq=n;
         n.push=n;n.loaded=true;n.version='2.0';n.queue=[];
       }

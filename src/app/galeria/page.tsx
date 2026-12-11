@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 async function GalleryContent() {
   // Suspend the dynamic read before entering the adapter’s error handler.
   await io();
-  const { images, error } = await getGalleryImages();
-  return <Gallery images={images} error={error} />;
+  const page = await getGalleryImages();
+  return <Gallery initialPage={page} />;
 }
 
 function GalleryLoading() {

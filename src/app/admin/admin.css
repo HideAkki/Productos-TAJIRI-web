@@ -3,3 +3,54 @@
 
 /* El panel privado no participa en las transiciones editoriales. */
 @view-transition { navigation: none; }
+
+.ad-sections {display:grid; gap:4px}
+.order-filters,.order-pagination {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0 0 22px}
+.order-filters label {display:grid;gap:5px;font-size:13px;font-weight:700}
+.order-filters input,.order-filters select {min-height:40px;padding:8px 12px;border:1px solid var(--ad-border);border-radius:5px;background:#fffdf8;color:var(--ad-ink);font-size:15px}
+.order-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.order-card {background:#fffdf8;border:1px solid var(--ad-border);border-radius:8px;padding:20px;display:grid;gap:9px;overflow-wrap:anywhere}
+.order-card header {display:flex;align-items:start;justify-content:space-between;gap:10px}
+.order-card small {font-size:12px;color:var(--ad-muted)}
+.order-card h2 {font-size:22px;line-height:1.2;letter-spacing:-.035em;margin:4px 0}
+.order-state {padding:4px 9px;border-radius:16px;background:#f3e7d0;color:#644717;font-size:12px;font-weight:700;white-space:nowrap}
+.order-state.shipped {background:#dfebf3;color:#224966}
+.order-state.delivered {background:#e0eadb;color:#39583b}
+.order-card details {border-block:1px solid var(--ad-border);padding:10px 0;margin:4px 0}
+.order-card summary {cursor:pointer;font-weight:650}
+.order-card details p {margin:10px 0}
+.order-card ul {list-style:disc;padding-left:20px;margin:7px 0}
+.order-card .ad-primary {justify-self:start}
+.order-pagination {align-items:center;margin-top:20px}
+@media(max-width:760px){.ad-sections{display:flex;flex-wrap:wrap}.order-filters label,.order-filters input,.order-filters select{max-width:100%}.order-card{padding:16px}}
+
+.customer-card .customer-subscriptions {list-style:none;padding:0;margin:0}
+.customer-subscriptions > li,.customer-none {border-top:1px solid var(--ad-border);padding-top:12px;margin-top:6px}
+.customer-subscriptions > li + li {margin-top:16px}
+.customer-sub-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.customer-sub-heading h3 {font-size:16px;font-weight:700}
+.customer-subscriptions p,.customer-none {font-size:13px;color:var(--ad-muted)}
+.customer-subscriptions dl {font-size:13px;margin-top:10px}
+.customer-subscriptions dl div {display:flex;justify-content:space-between;gap:8px}
+.customer-subscriptions dd {font-weight:650;text-align:right}
+.order-state.customer-active {background:#e0eadb;color:#39583b}
+.order-state.customer-failed {background:#fbe7e3;color:#8c1c1d}
+.order-state.customer-cancelled {background:#eae6e1;color:#504843}
+
+.admin-package-form {max-width:760px; padding:24px; background:#fffdf8; border:1px solid var(--ad-border); border-radius:8px}
+.admin-package-form h2 {margin:0 0 15px;font-size:22px;font-weight:700}
+.admin-package-form fieldset {border:0;margin:0;padding:0;display:grid;gap:16px;min-width:0}
+.admin-package-form label {font-size:14px;font-weight:650;display:grid;gap:5px}
+.admin-package-form input {min-width:0;width:100%;padding:8px 10px;border:1px solid var(--ad-border);border-radius:5px;background:white;color:var(--ad-ink)}
+.admin-package-products {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 18px}
+.admin-package-products label {display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--ad-border)}
+.admin-package-products input {width:72px}
+.admin-package-products small {display:block;color:var(--ad-muted);font-weight:400}
+.admin-package-form .ad-toolbar,.order-card .ad-toolbar {margin:0}
+
+.admin-product-form textarea,.admin-product-form select {width:100%;padding:8px 10px;border:1px solid var(--ad-border);border-radius:5px;background:white;color:var(--ad-ink);font:inherit}
+.admin-product-form textarea {resize:vertical}
+.product-variant {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:10px 0}
+.admin-product-card header img {width:76px;height:76px;object-fit:contain;background:#f4eee3;border-radius:6px}
+.admin-product-card dl div {display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ad-border);padding:6px 0}
+.admin-product-card dd {font-weight:650}
