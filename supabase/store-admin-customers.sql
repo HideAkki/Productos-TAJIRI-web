@@ -57,4 +57,4 @@ end $$;
 
 revoke all on function public.tajiri_admin_customers(text,text,integer) from public,anon,authenticated;
 grant execute on function public.tajiri_admin_customers(text,text,integer) to authenticated;
-commit;
+commit; 

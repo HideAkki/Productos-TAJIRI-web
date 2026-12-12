@@ -1,6 +1,9 @@
 "use client";
 
 import "./page-transitions.css";
+import "../../../public/page-reader.css";
+import { mountPageReader } from "../../../public/page-reader";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 
 function closeMenu(event: MouseEvent<HTMLElement>) {
@@ -25,6 +28,11 @@ export function TajiriHeader({
   label = "Navegación principal",
 }: HeaderProps) {
   const menuRef = useRef<HTMLDetailsElement>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  useEffect(() => {
+    if (readerRef.current) return mountPageReader(readerRef.current);
+  }, [pathname]);
   useEffect(() => {
     const menu = menuRef.current;
     if (!menu) return;
@@ -55,39 +63,42 @@ export function TajiriHeader({
     };
   }, []);
   return (
-    <header className={`site-header ${className}`.trim()} id="inicio">
-      <div className="header-inner">
-        <a className="brand" href="/" aria-label="Productos Tajiri, inicio">
-          <img
-            src="/images/brand/logo-tajiri.webp"
-            srcSet="/images/responsive/4e2f4d2c3c454ce1122e-160.webp 160w, /images/brand/logo-tajiri.webp 256w"
-            sizes="64px"
-            alt=""
-            width="57"
-            height="57"
-            decoding="async"
-          />
-          <span>
-            PRODUCTOS
-            <br />
-            <b>TAJIRI®</b>
-          </span>
-        </a>
-        <nav className="desktop-nav" aria-label={label}>
-          {links}
-        </nav>
-        {actions}
-        <details className="mobile-menu" ref={menuRef}>
-          <summary aria-label="Menú de navegación">
-            Menú <span aria-hidden="true">☰</span>
-          </summary>
-          <nav aria-label={`${label} móvil`} onClick={closeMenu}>
+    <>
+      <header className={`site-header ${className}`.trim()} id="inicio">
+        <div className="header-inner">
+          <a className="brand" href="/" aria-label="Productos Tajiri, inicio">
+            <img
+              src="/images/brand/logo-tajiri.webp"
+              srcSet="/images/responsive/4e2f4d2c3c454ce1122e-160.webp 160w, /images/brand/logo-tajiri.webp 256w"
+              sizes="64px"
+              alt=""
+              width="57"
+              height="57"
+              decoding="async"
+            />
+            <span>
+              PRODUCTOS
+              <br />
+              <b>TAJIRI®</b>
+            </span>
+          </a>
+          <nav className="desktop-nav" aria-label={label}>
             {links}
-            {mobileLinks}
           </nav>
-        </details>
-      </div>
-    </header>
+          {actions}
+          <details className="mobile-menu" ref={menuRef}>
+            <summary aria-label="Menú de navegación">
+              Menú <span aria-hidden="true">☰</span>
+            </summary>
+            <nav aria-label={`${label} móvil`} onClick={closeMenu}>
+              {links}
+              {mobileLinks}
+            </nav>
+          </details>
+        </div>
+      </header>
+      <div className="page-reader" ref={readerRef} />
+    </>
   );
 }
 
