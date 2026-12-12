@@ -27,8 +27,6 @@ begin
         nullif(trim(u.raw_user_meta_data->>'city'), '') as city, u.created_at
       from auth.users u
       where u.deleted_at is null and u.email <> ''
-        and (not exists (select 1 from public.tajiri_admins a where a.user_id = u.id)
-          or exists (select 1 from public.tajiri_test_boxes b where b.customer = u.id))
         and (strpos(lower(u.email), lower(trim(p_search))) > 0
           or strpos(lower(u.raw_user_meta_data->>'name'), lower(trim(p_search))) > 0)
         and (p_state = ''
