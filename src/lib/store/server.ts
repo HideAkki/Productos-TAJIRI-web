@@ -1,4 +1,8 @@
 import "server-only";
+import {
+  validStoreUrl,
+  resolveStoreUrl,
+} from "@/components/store/account-config";
 import { createClient } from "@supabase/supabase-js";
 
 export class StoreError extends Error {
@@ -9,9 +13,13 @@ export class StoreError extends Error {
   }
 }
 export function storeDb() {
-  const url = process.env.NEXT_PUBLIC_STORE_SUPABASE_URL;
+  const url = resolveStoreUrl();
   const key = process.env.STORE_SUPABASE_SECRET_KEY;
-  if (process.env.TAJIRI_STORE_MODE !== "sandbox" || !url || !key)
+  if (
+    process.env.TAJIRI_STORE_MODE !== "sandbox" ||
+    !validStoreUrl(url) ||
+    !key
+  )
     throw new StoreError(503, "El entorno de pruebas aún no está configurado.");
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

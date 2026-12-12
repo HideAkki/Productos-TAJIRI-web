@@ -2,11 +2,17 @@
 import { createClient, type User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 
-const url = process.env.NEXT_PUBLIC_STORE_SUPABASE_URL,
-  key = process.env.NEXT_PUBLIC_STORE_SUPABASE_KEY;
+import {
+  resolveStoreUrl,
+  storePublicKey as key,
+  validStoreUrl,
+} from "./account-config";
+
+const url = resolveStoreUrl();
+const configured = validStoreUrl(url) && !!key && !key.startsWith("sb_secret_");
 let client: ReturnType<typeof createClient> | undefined;
 export function account() {
-  if (!url || !key || key.startsWith("sb_secret_"))
+  if (!validStoreUrl(url) || !key || key.startsWith("sb_secret_"))
     throw new Error("Falta configurar las cuentas de prueba de Supabase.");
   return (client ??= createClient(url, key, {
     auth: { storageKey: "tajiri-store-test-account" },
@@ -16,14 +22,14 @@ export function useCustomer() {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!url || !key) return;
+    if (!configured) return;
     const { data } = account().auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setReady(true);
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  return { user, ready: ready || !url || !key };
+  return { user, ready: ready || !configured };
 }
 export async function storeRequest(
   path: string,
