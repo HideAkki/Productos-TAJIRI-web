@@ -180,6 +180,8 @@ export default function HistoryPage() {
           <article><span>02</span><h3>Sostenibilidad</h3><p>Aprovechamiento responsable de los recursos.</p></article>
           <article><span>03</span><h3>Calidad</h3><p>Cuidado en cada desarrollo.</p></article>
           <article><span>04</span><h3>Familia</h3><p>Un legado que sigue creciendo.</p></article>
+          <article><span>05</span><h3>Artesanal</h3><p>El cuidado del oficio en cada preparación.</p></article>
+          <article><span>06</span><h3>Productos de autor</h3><p>Recetas propias inspiradas en nuestra tradición.</p></article>
         </div>
       </section>
 
