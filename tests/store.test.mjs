@@ -53,7 +53,7 @@ test("las presentaciones tienen precios por unidad y se conservan al cotizar en 
     "sara-dulce": 2000,
     "chakula-cacao": 12000,
     "chakula-cafe": 12000,
-    "yogurt-griego-bebible": 12000,
+    "yogurt-griego-bebible": 5000,
     leactiva: 10000,
   };
   for (const [id, cop] of Object.entries(prices))

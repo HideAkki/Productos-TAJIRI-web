@@ -9,7 +9,6 @@ import {
   Minus,
   Plus,
   X,
-  PackageOpen,
   Check,
 } from "lucide-react";
 import {
@@ -20,6 +19,7 @@ import {
   type StorePackage,
 } from "./store-data";
 import { adjust, useWorkspace } from "./Workspace";
+import BoxPreview from "./BoxPreview";
 import { message } from "./account";
 
 const notes: Record<StoreProduct["slug"], string> = {
@@ -398,49 +398,38 @@ export function Composer() {
             Arma <em>tu paquete.</em>
           </h1>
           <p>
-            Combina productos, ajusta las cantidades y guarda tu selección en tu
-            perfil.
+            Elige tus productos y guarda el paquete en Mi Club. El domicilio
+            está incluido.
           </p>
         </div>
       </div>
       <div className="composer">
         <div>
           <a className="recipe-jump" href="#mi-seleccion">
-            Revisar mi selección ·{" "}
-            {draft.contents.reduce((sum, line) => sum + line.quantity, 0)}{" "}
+            Ver mi caja · {money(priceOf(draft.contents, options))}{" "}
+            <span className="box-mini" aria-hidden="true">
+              {draft.contents.slice(-3).map((line) => {
+                const product = productFor(line.id, options);
+                return (
+                  <Image
+                    key={line.id}
+                    src={product.image}
+                    alt=""
+                    width={32}
+                    height={32}
+                    unoptimized={product.image.startsWith("https://")}
+                  />
+                );
+              })}
+            </span>
             <ArrowDown size={16} />
           </a>
           <ProductGrid />
         </div>
         <aside id="mi-seleccion" className="recipe" tabIndex={-1}>
-          <PackageOpen size={28} />
-          <h2>Tu selección</h2>
+          {(!saved || draft.contents.length > 0) && <BoxPreview />}
           {draft.contents.length > 0 ? (
             <>
-              <ul>
-                {draft.contents.map((l) => (
-                  <li key={l.id}>
-                    <span>
-                      {l.quantity} × {productFor(l.id, options).name}
-                    </span>
-                    <button
-                      aria-label={"Quitar " + productFor(l.id, options).name}
-                      onClick={() =>
-                        setDraft({
-                          ...draft,
-                          contents: adjust(draft.contents, l.id, 0),
-                        })
-                      }
-                    >
-                      <X size={15} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p className="recipe-total">
-                Por paquete{" "}
-                <strong>{money(priceOf(draft.contents, options))}</strong>
-              </p>
               <label>
                 Nombre de tu paquete
                 <input
@@ -471,7 +460,7 @@ export function Composer() {
           ) : saved ? (
             <>
               <p role="status">
-                <Check size={15} /> Guardaste «{saved.name}» en tu perfil.
+                <Check size={15} /> Guardaste «{saved.name}» en Mi Club.
               </p>
               <button
                 className="store-primary-button"
@@ -479,7 +468,7 @@ export function Composer() {
               >
                 Añadir paquete al carrito
               </button>
-              <Link href="/suscripciones/perfil">Ver mis paquetes</Link>
+              <Link href="/suscripciones/perfil">Ir a Mi Club</Link>
             </>
           ) : (
             <p>Elige el primer producto para empezar.</p>

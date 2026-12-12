@@ -9,17 +9,18 @@ import { frequencies, selectedFrequency } from "./frequency";
 import { message } from "./account";
 
 export default function StoreCart() {
-  const { ready, items, setCart, personalReady } = useWorkspace();
-  const [payment, setPayment] = useState(() =>
-    new URLSearchParams(window.location.search).get("metodo") === "pse"
-      ? "pse"
-      : "card",
-  );
-  const [frequency, setFrequency] = useState(() =>
-    selectedFrequency(
-      new URLSearchParams(window.location.search).get("frecuencia"),
-    ),
-  );
+  const { ready, items, setCart, personalReady, preferences, setPreferences } =
+    useWorkspace();
+  const { frequency, payment } = preferences;
+  function choose(next: typeof preferences) {
+    setPreferences(next);
+    if (window.location.pathname === "/suscripciones/pago") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("frecuencia", next.frequency);
+      url.searchParams.set("metodo", next.payment);
+      window.history.replaceState(null, "", url);
+    }
+  }
   const [status, setStatus] = useState("");
   const total = items.reduce((n, i) => n + i.quantity * i.price, 0);
   function save(next: CartItem[]) {
@@ -108,6 +109,12 @@ export default function StoreCart() {
             <p>
               Domicilio <strong>Incluido</strong>
             </p>
+            <progress
+              className="delivery-progress"
+              aria-label="Mínimo por entrega"
+              max={minimumDelivery}
+              value={Math.min(total, minimumDelivery)}
+            />
             {total < minimumDelivery && (
               <p role="status">
                 Te faltan {money(minimumDelivery - total)} para el mínimo de{" "}
@@ -120,7 +127,10 @@ export default function StoreCart() {
                 value={frequency}
 
                 onChange={(e) => {
-                  setFrequency(selectedFrequency(e.target.value));
+                  choose({
+                    ...preferences,
+                    frequency: selectedFrequency(e.target.value),
+                  });
                 }}
               >
                 {Object.entries(frequencies).map(([value, period]) => (
@@ -137,7 +147,7 @@ export default function StoreCart() {
                   type="radio"
                   checked={payment === "card"}
                   onChange={() => {
-                    setPayment("card");
+                    choose({ ...preferences, payment: "card" });
                   }}
                 />{" "}
                 Automática con tarjeta de prueba
@@ -147,7 +157,7 @@ export default function StoreCart() {
                   type="radio"
                   checked={payment === "pse"}
                   onChange={() => {
-                    setPayment("pse");
+                    choose({ ...preferences, payment: "pse" });
                   }}
                 />{" "}
                 Manual con PSE de prueba

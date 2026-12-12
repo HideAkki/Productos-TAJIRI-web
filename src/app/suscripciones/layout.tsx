@@ -5,11 +5,11 @@ import "./suscripciones.css";
 import StoreShell from "@/components/store/StoreShell";
 import { isStoreVisible } from "@/lib/store/availability";
 
-import { subscriptionTitle } from "@/lib/store/identity";
+import { subscriptionIdentity, subscriptionDescriptor, subscriptionTagline } from "@/lib/store/identity";
 
 export const metadata: Metadata = {
-  title: { default: subscriptionTitle, template: `%s | ${subscriptionTitle}` },
-  description: "Elige los productos, arma tu paquete y selecciona la frecuencia de entrega de tu suscripción.",
+  title: { default: subscriptionIdentity, template: `%s | ${subscriptionIdentity}` },
+  description: `${subscriptionDescriptor}. ${subscriptionTagline}`,
   robots: { index: false, follow: false },
 };
 

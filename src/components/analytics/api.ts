@@ -1,3 +1,4 @@
+import type { commercialReport, productionReport } from "@/lib/store/reports";
 import type { CatalogPackage, CatalogProduct } from "../store/store-data";
 import type { Frequency } from "../store/frequency";
 export type Day = { day: string; views: number; entries: number };
@@ -154,7 +155,7 @@ export function makeAnalyticsAPI(base: string, key: string) {
     }
     return r;
   }
-  async function catalogRequest(
+  async function storeAdminRequest(
     method: string,
     pack?: CatalogPackage | CatalogProduct | { day: string },
     resource = "catalogo",
@@ -223,23 +224,37 @@ export function makeAnalyticsAPI(base: string, key: string) {
         throw new Error("Respuesta de estadísticas inválida.");
       return data;
     },
+    async commercial(
+      days: number,
+    ): Promise<Awaited<ReturnType<typeof commercialReport>>> {
+      return storeAdminRequest("GET", undefined, "informes?dias=" + days);
+    },
+    async production(
+      day: string,
+    ): Promise<Awaited<ReturnType<typeof productionReport>>> {
+      return storeAdminRequest(
+        "GET",
+        undefined,
+        "informes?fecha=" + encodeURIComponent(day),
+      );
+    },
     async calendar(method = "GET", day?: string): Promise<{ days: string[] }> {
-      return catalogRequest(method, day ? { day } : undefined, "calendario");
+      return storeAdminRequest(method, day ? { day } : undefined, "calendario");
     },
     async catalog(): Promise<{
       packages: CatalogPackage[];
       products: CatalogProduct[];
     }> {
-      return catalogRequest("GET");
+      return storeAdminRequest("GET");
     },
     async changeProduct(method: "POST" | "PATCH", product: CatalogProduct) {
-      await catalogRequest(method, product, "productos");
+      await storeAdminRequest(method, product, "productos");
     },
     async changePackage(
       method: "POST" | "PATCH" | "DELETE",
       pack: CatalogPackage,
     ) {
-      await catalogRequest(method, pack);
+      await storeAdminRequest(method, pack);
     },
     async customers(
       search: string,

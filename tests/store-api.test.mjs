@@ -33,6 +33,7 @@ const productRoute =
 const { productCatalog } = await import("../src/lib/store/products.ts");
 const { catalog } = await import("../src/lib/store/catalog.ts");
 const { storeDb } = await import("../src/lib/store/server.ts");
+const reports = await import("../src/app/api/suscripciones/informes/route.ts");
 hook.deregister();
 
 test("HTTP: cuenta, caja con extras, Sandbox tarjeta/PSE, idempotencia y eventos", async (t) => {
@@ -541,5 +542,105 @@ test("catálogo de la casa: permisos, creación, edición, eliminación y revisi
   assert.equal(
     (await productCatalog(storeDb())).find((p) => p.id === custom.id).archived,
     false,
+  );
+});
+
+test("Informes privados, ventas comparables y producción por presentación", async (t) => {
+  Object.assign(process.env, {
+    TAJIRI_STORE_MODE: "sandbox",
+    NEXT_PUBLIC_STORE_SUPABASE_URL: "https://store.example.test",
+    STORE_SUPABASE_SECRET_KEY: "sb_secret_test_fixture",
+  });
+  const get = (query, token = "admin") =>
+    reports.GET(
+      new Request("https://localhost/api/suscripciones/informes?" + query, {
+        headers: token ? { authorization: "Bearer " + token } : {},
+      }),
+    );
+  const items = (quantity, units) => [
+    {
+      quantity,
+      contents: [
+        { id: "imara-asili-9oz", quantity: units },
+        { id: "imara-asili", quantity: 1 },
+      ],
+    },
+  ];
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    const { pathname, searchParams: q } = new URL(input.url ?? input);
+    if (pathname.endsWith("/user"))
+      return Response.json({
+        id: new Headers(init?.headers ?? input.headers)
+          .get("authorization")
+          .split(" ")[1],
+        email: "test@example.test",
+      });
+    if (pathname.endsWith("/tajiri_admins"))
+      return Response.json(
+        q.get("user_id") === "eq.admin" ? [{ user_id: "admin" }] : [],
+      );
+    const orders = pathname.endsWith("/tajiri_test_orders");
+    if (q.has("delivery_day")) {
+      assert.equal(q.get("delivery_day"), "eq.2026-12-11");
+      assert.equal(
+        q.get("state"),
+        orders ? "in.(pending,preparing)" : "eq.active",
+      );
+      return Response.json(
+        orders
+          ? [
+              { id: "1", box: "a", state: "pending", items: items(2, 3) },
+              { id: "2", box: "b", state: "preparing", items: items(1, 1) },
+            ]
+          : [
+              { id: "a", state: "active", items: items(2, 3) },
+              { id: "c", state: "active", items: items(2, 2) },
+            ],
+      );
+    }
+    if (!orders)
+      return Response.json([
+        { id: "a", state: "active" },
+        { id: "b", state: "cancelled" },
+      ]);
+    const end = Date.parse(
+      q
+        .getAll("created_at")
+        .find((x) => x.startsWith("lt."))
+        .slice(3),
+    );
+    return Response.json(
+      [1, 2, 8].map((days) => ({
+        id: String(days),
+        created_at: new Date(end - days * 86400000).toISOString(),
+        amount: days * 5000000,
+        method: days === 1 ? "card" : "pse",
+      })),
+    );
+  });
+  assert.equal((await get("dias=7", "")).status, 401);
+  assert.equal((await get("dias=7", "buyer")).status, 403);
+  assert.equal((await get("dias=8")).status, 400);
+  assert.equal((await get("fecha=2026-02-30")).status, 400);
+  const sales = await (await get("dias=7")).json();
+  assert.equal(sales.amount, 15000000);
+  assert.equal(sales.priorAmount, 40000000);
+  assert.equal(sales.daily.length, 7);
+  assert.equal(sales.daily.at(-1).amount, 5000000);
+  assert.equal(sales.card, 5000000);
+  assert.equal(sales.subscriptions.cancelled, 1);
+  const plan = await (await get("fecha=2026-12-11")).json();
+  assert.equal(plan.renewals, 1);
+  assert.deepEqual(
+    plan.products.map(({ id, pending, preparing, forecast }) => [
+      id,
+      pending,
+      preparing,
+      forecast,
+    ]),
+    [
+      ["imara-asili-9oz", 6, 1, 4],
+      ["imara-asili-16oz", 2, 1, 2],
+    ],
   );
 });

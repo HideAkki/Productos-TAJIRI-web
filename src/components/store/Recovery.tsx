@@ -74,7 +74,7 @@ export default function Recovery() {
         )}
         <p role="status">{status}</p>
         <Link href={user ? "/suscripciones/perfil" : "/suscripciones/acceso"}>
-          {user ? "Volver a mi perfil" : "Volver al acceso"}
+          {user ? "Volver a Mi Club" : "Volver al acceso"}
         </Link>
       </div>
     </section>

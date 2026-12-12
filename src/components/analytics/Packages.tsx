@@ -1,4 +1,5 @@
 "use client";
+import { subscriptionIdentity } from "@/lib/store/identity";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   money,
@@ -132,7 +133,7 @@ export default function Packages({
           <h1>
             Paquetes<span>.</span>
           </h1>
-          <p>Gestiona los paquetes de la casa que aparecen en Suscripciones.</p>
+          <p>Gestiona los paquetes de la casa que aparecen en {subscriptionIdentity}.</p>
         </div>
         <div className="ad-toolbar">
           <button className="ad-secondary" disabled={busy} onClick={reload}>

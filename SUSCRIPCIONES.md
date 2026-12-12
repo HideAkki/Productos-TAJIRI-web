@@ -1,6 +1,6 @@
 # Suscripciones en pruebas
 
-La identificación provisional se configura en `subscriptionIdentity` en `src/lib/store/identity.ts`. La portada y los títulos de las páginas utilizan esa configuración. La ruta funcional `/suscripciones` permite cambiar la denominación sin mover enlaces.
+El nombre comercial, el descriptor y el lema se configuran en `src/lib/store/identity.ts`. La portada y los títulos de las páginas utilizan esa configuración. La ruta funcional `/suscripciones` permite cambiar la denominación sin mover enlaces.
 
 El catálogo de `/suscripciones` comparte las nueve referencias y fotografías del directorio Tajiri. Las fichas permiten seleccionar productos para una receta. Desde Paquetes se puede personalizar una combinación de la casa o crear una propia. Guardar una receta requiere iniciar sesión. Cada cliente encuentra sus recetas en Mi perfil y puede reutilizarlas.
 

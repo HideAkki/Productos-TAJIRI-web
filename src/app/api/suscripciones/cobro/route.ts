@@ -35,7 +35,7 @@ function deliveryFrom(metadata: Record<string, unknown>) {
   if (!delivery)
     throw new StoreError(
       400,
-      "Completa el nombre, teléfono, ciudad y dirección en Mi perfil.",
+      "Completa el nombre, teléfono, ciudad y dirección en Mi Club.",
     );
   if (!covered(delivery.city))
     throw new StoreError(

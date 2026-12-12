@@ -2,20 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PackageCollection } from "@/components/store/Collection";
-import { subscriptionIdentity } from "@/lib/store/identity";
+import { subscriptionIdentity, subscriptionDescriptor, subscriptionTagline } from "@/lib/store/identity";
 export default function StoreHome() {
   return (
     <>
       <section className="store-hero">
         <div className="hero-type">
-          <p className="store-eyebrow">{subscriptionIdentity}</p>
-          <h1>
-            Paquetes por
-            <br />
-            <em>suscripción</em>
-          </h1>
-          <p>
-            Elige un paquete o combina tus productos y decide si quieres recibirlos cada semana, cada 15 días o cada mes.
+          <h1>{subscriptionIdentity}</h1>
+          <p className="club-descriptor">{subscriptionDescriptor}</p>
+          <p className="club-tagline"><em>{subscriptionTagline}</em></p>
+          <p className="club-delivery">
+            Elige un paquete o arma el tuyo con entregas semanales, quincenales o mensuales.
           </p>
           <div>
             <Link

@@ -14,7 +14,7 @@ const presentations: Record<ProductSlug, Presentation[]> = {
     { oz: 16, price: 12000 },
     { oz: 9, price: 9000 },
   ],
-  "yogurt-griego-bebible": [{ price: 12000 }],
+  "yogurt-griego-bebible": [{ price: 5000 }],
   "su-kukayo": [{ price: 5000 }],
   "masa-arepas": [{ price: 5000 }],
   "sara-dulce": [{ price: 2000 }],

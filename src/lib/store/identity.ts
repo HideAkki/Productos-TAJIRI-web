@@ -1,3 +1,3 @@
-// Identificación provisional mientras se define el nombre comercial del servicio.
-export const subscriptionIdentity = "PRODUCTOS TAJIRI®";
-export const subscriptionTitle = `Suscripciones de ${subscriptionIdentity}`;
+export const subscriptionIdentity = "CLUB TAJIRI®";
+export const subscriptionDescriptor = "Alimentos y bebidas de autor";
+export const subscriptionTagline = "Tus sabores favoritos, directamente a tu hogar.";

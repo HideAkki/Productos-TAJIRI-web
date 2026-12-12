@@ -54,3 +54,22 @@
 .admin-product-card header img {width:76px;height:76px;object-fit:contain;background:#f4eee3;border-radius:6px}
 .admin-product-card dl div {display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ad-border);padding:6px 0}
 .admin-product-card dd {font-weight:650}
+
+.admin-reports .report-stats {grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.report-stats strong {font-size:clamp(26px,2.6vw,44px);overflow-wrap:anywhere}
+.report-days {margin-top:16px}
+.report-days summary {cursor:pointer;font-weight:650}
+.report-days p,.report-method {display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--ad-border);padding:10px 0}
+.production-table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:18px}
+.production-table :is(td,th) {padding:13px 10px;border-bottom:1px solid var(--ad-border);text-align:right}
+.production-table th:first-child {width:44%;text-align:left;overflow-wrap:anywhere}
+.production-table thead {color:var(--ad-muted);font-size:13px}
+.production-table tfoot {background:#f5eddf;font-weight:bold}
+.production-table td:nth-child(2) {font-weight:700;color:var(--ad-wine)}
+@media(max-width:600px){
+  .admin-reports .an-panel-heading {align-items:start;flex-direction:column;gap:6px}
+  .production-table {font-size:13px;table-layout:fixed}
+  .production-table :is(td,th) {padding:10px 3px;overflow-wrap:anywhere}
+  .production-table th:first-child {width:35%}
+  .production-table thead {font-size:11px}
+}

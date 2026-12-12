@@ -6,7 +6,7 @@ import Featured from "@/components/home/Featured";
 import Catalog from "@/components/home/Catalog";
 import Story from "@/components/home/Story";
 import SiteFooter from "@/components/layout/SiteFooter";
-import { subscriptionTitle } from "@/lib/store/identity";
+import { subscriptionIdentity, subscriptionTagline } from "@/lib/store/identity";
 import { isStoreVisible } from "@/lib/store/availability";
 
 export default function Home() {
@@ -17,8 +17,8 @@ export default function Home() {
       <main id="main">
         {isStoreVisible() && (
           <a href="/suscripciones" className="home-subscriptions">
-            <span className="home-subscriptions-title">{subscriptionTitle}</span>
-            <span className="home-subscriptions-copy">Arma tu paquete con tus productos favoritos.</span>
+            <span className="home-subscriptions-title">{subscriptionIdentity}</span>
+            <span className="home-subscriptions-copy"><em>{subscriptionTagline}</em></span>
             <span className="home-subscriptions-action">Explorar la demo <ArrowRight size={17} aria-hidden="true" /></span>
           </a>
         )}

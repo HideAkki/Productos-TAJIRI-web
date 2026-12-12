@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { selectedFrequency, type Frequency } from "./frequency";
 import type { User } from "@supabase/supabase-js";
 import { account, useCustomer, storeRequest, message } from "./account";
 import {
@@ -63,7 +64,11 @@ function availableLines(raw: string, packages: StorePackage[]): Line[] {
     : [];
 }
 type Draft = { name: string; contents: Line[] };
+type Preferences = { frequency: Frequency; payment: "pse" | "card" };
 type State = {
+  preferences: Preferences;
+  setPreferences: (value: Preferences) => void;
+  retryCatalog?: () => void;
   user: User | null;
   ready: boolean;
   signingOut: boolean;
@@ -108,6 +113,13 @@ function Scoped({
   ready: boolean;
 }) {
   const owner = user?.id || "guest";
+  const preferencesKey = "tj-preferences-" + owner;
+  const saved = useStored(preferencesKey, true);
+  const stored = parse(saved.raw);
+  const preferences: Preferences = {
+    frequency: selectedFrequency(stored?.frequency),
+    payment: stored?.payment === "pse" ? "pse" : "card",
+  };
   const cart = useStored("tj-cart-" + owner, false),
     recipe = useStored("tj-draft-" + owner, true);
   const [personal, setPersonal] = useState<StorePackage[]>([]),
@@ -130,40 +142,61 @@ function Scoped({
   }
   const [catalog, setCatalog] = useState<CatalogPackage[] | null>(null);
   const [options, setOptions] = useState<StoreProduct[]>([]);
+  const [attempt, setAttempt] = useState(0);
   const [catalogError, setCatalogError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/suscripciones/catalogo", {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (res) => {
-        if (!res.ok)
-          throw new Error(
-            "No se pudo cargar el catálogo. Recarga la página para volver a intentarlo.",
-          );
-        const data = await res.json();
-        if (!controller.signal.aborted) {
-          const current = productOptions(data.products);
-          setOptions(current);
-          setCatalog(
-            data.packages.filter((pack: CatalogPackage) =>
-              availablePack(pack, current),
-            ),
-          );
+    const { signal } = controller;
+    let timer: number | undefined;
+    async function loadCatalog(retries: number) {
+      let retryable = true;
+      try {
+        const res = await fetch("/api/suscripciones/catalogo", {
+          cache: "no-store",
+          signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+        });
+        if (!res.ok) {
+          retryable =
+            res.status >= 500 || res.status === 408 || res.status === 429;
+          throw Error("Catálogo no disponible.");
         }
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setCatalogError(message(e));
-      });
-    return () => controller.abort();
-  }, []);
+        const data = await res.json();
+        if (signal.aborted) return;
+        const current = productOptions(data.products);
+        const available = data.packages.filter((pack: CatalogPackage) =>
+          availablePack(pack, current),
+        );
+        setOptions(current);
+        setCatalog(available);
+      } catch {
+        if (signal.aborted) return;
+        if (retryable && retries < 2) {
+          timer = window.setTimeout(
+            () => void loadCatalog(retries + 1),
+            500 * 2 ** retries,
+          );
+          return;
+        }
+        setCatalogError("No se pudo cargar el catálogo.");
+      }
+    }
+    void loadCatalog(0);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [attempt]);
   const customerId = user?.id;
   useEffect(() => {
     if (!customerId || !catalog) return;
     let live = true;
     async function load(catalog: CatalogPackage[]) {
       try {
+        const guestPreferences = sessionStorage.getItem("tj-preferences-guest");
+        if (guestPreferences) {
+          sessionStorage.setItem(preferencesKey, guestPreferences);
+          sessionStorage.removeItem("tj-preferences-guest");
+        }
         const guestCart = localStorage.getItem("tj-cart-guest");
         if (guestCart) {
           const stored = parse(localStorage.getItem("tj-cart-" + owner) || "");
@@ -211,7 +244,7 @@ function Scoped({
     return () => {
       live = false;
     };
-  }, [customerId, owner, catalog, options]);
+  }, [customerId, owner, catalog, options, preferencesKey]);
   const source = parse(recipe.raw);
   const draft: Draft = {
     name: typeof source?.name === "string" ? source.name : "",
@@ -294,6 +327,22 @@ function Scoped({
         personalReady: !!catalog && (!user || loaded),
         items,
         draft,
+        preferences,
+        setPreferences(value) {
+          try {
+            saved.write(value);
+          } catch {
+            setError(
+              "No se pudieron guardar las preferencias en este navegador.",
+            );
+          }
+        },
+        retryCatalog: catalogError
+          ? () => {
+              setCatalogError("");
+              setAttempt((n) => n + 1);
+            }
+          : undefined,
         error: catalogError || error,
         setDraft,
         setCart,

@@ -1,4 +1,5 @@
 "use client";
+import { subscriptionIdentity } from "@/lib/store/identity";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { ShoppingBag, UserRound, X } from "lucide-react";
@@ -9,8 +10,16 @@ import SignOutButton from "./SignOutButton";
 import StoreCart from "./StoreCart";
 
 function Shell({ children }: { children: ReactNode }) {
-  const { user, ready, items, cartOpen, openCart, closeCart, error } =
-    useWorkspace();
+  const {
+    user,
+    ready,
+    items,
+    cartOpen,
+    openCart,
+    closeCart,
+    error,
+    retryCatalog,
+  } = useWorkspace();
   const dialog = useRef<HTMLDialogElement>(null),
     path = usePathname();
   useEffect(() => {
@@ -36,10 +45,10 @@ function Shell({ children }: { children: ReactNode }) {
     }
   }, [cartOpen]);
   const accountPath = user ? "/suscripciones/perfil" : "/suscripciones/acceso";
-  const accountLabel = user ? "Mi perfil" : "Iniciar sesión";
+  const accountLabel = user ? "Mi Club" : "Iniciar sesión";
   const quantity = items.reduce((total, item) => total + item.quantity, 0);
   const sections = [
-    ["Suscripciones", "/suscripciones"],
+    [subscriptionIdentity, "/suscripciones"],
     ["Productos", "/suscripciones/catalogo"],
     ["Paquetes", "/suscripciones/paquetes"],
   ];
@@ -47,7 +56,7 @@ function Shell({ children }: { children: ReactNode }) {
     <div className="store-app">
       <TajiriHeader
         className="store-header"
-        label="Suscripciones"
+        label={subscriptionIdentity}
         links={sections.map(([label, href]) => {
           const current =
             path === href
@@ -106,7 +115,16 @@ function Shell({ children }: { children: ReactNode }) {
           <strong>Demo de suscripciones</strong>
           <span>Puedes armar paquetes y probar el pago sin cargos reales.</span>
         </p>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            {retryCatalog && (
+              <button className="store-text-button" onClick={retryCatalog}>
+                Reintentar
+              </button>
+            )}
+          </p>
+        )}
         {children}
       </main>
       <dialog

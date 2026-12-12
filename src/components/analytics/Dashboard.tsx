@@ -1,4 +1,5 @@
 "use client";
+import Reports from "./Reports";
 import Calendar from "./Calendar";
 import Products from "./Products";
 import Packages from "./Packages";
@@ -57,7 +58,14 @@ export default function Dashboard({ storeEnabled }: DashboardProps) {
 }
 function PrivateDashboard({ storeEnabled }: DashboardProps) {
   const [section, setSection] = useState<
-    "stats" | "orders" | "customers" | "packages" | "products" | "calendar"
+    | "stats"
+    | "orders"
+    | "customers"
+    | "packages"
+    | "products"
+    | "calendar"
+    | "commercial"
+    | "production"
   >("stats");
   const [api] = useState(() =>
     makeAnalyticsAPI(
@@ -152,6 +160,8 @@ function PrivateDashboard({ storeEnabled }: DashboardProps) {
             {(
               [
                 "stats",
+                "commercial",
+                "production",
                 "orders",
                 "customers",
                 "products",
@@ -171,6 +181,8 @@ function PrivateDashboard({ storeEnabled }: DashboardProps) {
                   {
                     {
                       stats: "Estadísticas",
+                      commercial: "Comercial",
+                      production: "Producción",
                       orders: "Pedidos",
                       customers: "Clientes",
                       calendar: "Calendario",
@@ -200,7 +212,11 @@ function PrivateDashboard({ storeEnabled }: DashboardProps) {
             </div>
           </header>
           <section className="ad-content">
-            {email && storeEnabled && section === "calendar" ? (
+            {email &&
+            storeEnabled &&
+            (section === "commercial" || section === "production") ? (
+              <Reports api={api} onExpired={expired} section={section} />
+            ) : email && storeEnabled && section === "calendar" ? (
               <Calendar api={api} onExpired={expired} />
             ) : email && storeEnabled && section === "products" ? (
               <Products api={api} onExpired={expired} />

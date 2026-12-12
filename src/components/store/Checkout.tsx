@@ -1,6 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useEffectEvent,
+  type FormEvent,
+} from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CreditCard, Check } from "lucide-react";
 import { useWorkspace } from "./Workspace";
@@ -401,9 +407,30 @@ function DemoPayment({ payment, total }: Selection) {
 
 export default function Checkout({ gateway }: { gateway: boolean }) {
   const query = useSearchParams();
-  const frequency = selectedFrequency(query.get("frecuencia"));
-  const payment = query.get("metodo") === "pse" ? "pse" : "card";
-  const { ready, personalReady, user, items, openCart } = useWorkspace();
+  const {
+    ready,
+    personalReady,
+    user,
+    items,
+    openCart,
+    preferences,
+    setPreferences,
+  } = useWorkspace();
+  const frequency = query.has("frecuencia")
+    ? selectedFrequency(query.get("frecuencia"))
+    : preferences.frequency;
+  const payment = query.has("metodo")
+    ? query.get("metodo") === "pse"
+      ? "pse"
+      : "card"
+    : preferences.payment;
+  const rememberSelection = useEffectEvent(() => {
+    if (preferences.frequency !== frequency || preferences.payment !== payment)
+      setPreferences({ frequency, payment });
+  });
+  useEffect(() => {
+    if (personalReady) rememberSelection();
+  }, [personalReady, frequency, payment]);
   const total = items.reduce((n, item) => n + item.quantity * item.price, 0);
   const [days, setDays] = useState<string[]>([]),
     [day, setDay] = useState(""),
