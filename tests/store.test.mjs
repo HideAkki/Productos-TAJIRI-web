@@ -361,7 +361,7 @@ test("directorio de clientes: acceso privado, cuentas sin suscripción, cancelac
     await identify(admin);
     assert.deepEqual(
       (await list()).map((row) => row.id).sort(),
-      [admin, customer, fresh].sort(),
+      [customer, fresh].sort(),
     );
     const [ana] = await list("PÉREZ", "cancelled");
     assert.equal(ana.city, "Cali");
@@ -392,11 +392,11 @@ test("directorio de clientes: acceso privado, cuentas sin suscripción, cancelac
     const firstPage = await list(),
       secondPage = await list("", "", 1);
     assert.equal(firstPage.length, 21);
-    assert.equal(secondPage.length, 5);
+    assert.equal(secondPage.length, 4);
     assert.equal(firstPage[20].id, secondPage[0].id);
     assert.equal(
       new Set([...firstPage.slice(0, 20), ...secondPage].map((c) => c.id)).size,
-      25,
+      24,
     );
   } finally {
     await db.close();
