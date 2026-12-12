@@ -1,6 +1,11 @@
 -- Ejecutar en el proyecto compartido, después de analytics-setup.sql y store-sandbox.sql.
 begin;
 
+alter table public.tajiri_test_boxes alter column months drop not null;
+alter table public.tajiri_test_boxes add column if not exists frequency text
+  check ((frequency is null and months is not null) or
+         (frequency is not null and months is null and frequency in ('weekly','fortnightly','monthly')));
+
 create index if not exists tajiri_test_charges_box_created
   on public.tajiri_test_charges(box, created_at desc, id desc);
 
