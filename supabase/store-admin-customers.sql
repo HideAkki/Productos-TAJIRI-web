@@ -37,7 +37,8 @@ begin
       coalesce((
         select jsonb_agg(jsonb_build_object(
           'id', b.id, 'state', b.state, 'due_at', b.due_at, 'renewal_due', b.due_at <= now(), 'method', b.method,
-          'amount', b.amount, 'months', b.months, 'frequency', b.frequency,
+          'amount', b.amount, 'months', b.months,
+          'frequency', to_jsonb(b)->>'frequency',
           'packages', (select string_agg(i->>'name', ', ' order by pos)
             from jsonb_array_elements(b.items) with ordinality as item(i,pos)),
           'approved_count', (select count(*) from public.tajiri_test_charges ch
