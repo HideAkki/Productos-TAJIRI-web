@@ -118,6 +118,15 @@ export function makeAnalyticsAPI(base: string, key: string) {
           "Tu sesión ha caducado. Inicia sesión nuevamente.",
         );
       }
+      const detail = await r.json().catch(() => null);
+      if (
+        detail &&
+        typeof detail === "object" &&
+        "message" in detail &&
+        typeof detail.message === "string"
+      ) {
+        throw new Error(detail.message);
+      }
       if (r.status === 404 && path === "/rest/v1/rpc/tajiri_admin_customers")
         throw new Error(
           "Ejecuta supabase/store-admin-customers.sql en el proyecto de Supabase para habilitar Clientes.",
